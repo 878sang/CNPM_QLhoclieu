@@ -175,7 +175,7 @@ class DocumentController extends Controller
      */
     public function manage(Request $request): View
     {
-        $courses = Course::where('teacher_id', auth()->id())->orderBy('title')->get();
+        $courses = Course::where('teacher_id', Auth::id())->orderBy('title')->get();
         $status = $request->query('status');
 
         return view('documents.manage', [
@@ -486,7 +486,9 @@ class DocumentController extends Controller
         $path = $file->store('documents');
         $needsConversion = $this->converter->needsConversion($path);
         $pdfPath = $needsConversion ? $this->converter->convertToPdf($path) : null;
-        $isAdmin = auth()->user()->hasRole('admin');
+        /** @var User $user */
+        $user = Auth::user();
+        $isAdmin = $user->hasRole('admin');
         $ext = strtolower($file->getClientOriginalExtension());
         $knownMimes = [
             'pdf' => 'application/pdf',
@@ -525,7 +527,7 @@ class DocumentController extends Controller
             'conversion_status' => ! $needsConversion ? 'not_needed' : ($pdfPath ? 'converted' : 'failed'),
             'approval_status' => $isAdmin ? Document::STATUS_APPROVED : Document::STATUS_PENDING,
             'rejection_reason' => null,
-            'reviewed_by' => $isAdmin ? auth()->id() : null,
+            'reviewed_by' => $isAdmin ? Auth::id() : null,
             'reviewed_at' => $isAdmin ? now() : null,
         ];
     }

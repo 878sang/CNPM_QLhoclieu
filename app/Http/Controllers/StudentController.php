@@ -368,7 +368,9 @@ class StudentController extends Controller
 
     private function myCoursesQuery(?Request $request = null)
     {
-        $userId = Auth::id();
+        /** @var User $user */
+        $user = Auth::user();
+        $userId = $user->id;
 
         return Course::with([
             'subject',
@@ -380,7 +382,7 @@ class StudentController extends Controller
             'videoInteractions.responses' => fn ($query) => $query->where('user_id', $userId),
         ])
             ->whereHas('enrollments', fn ($query) => $query->where('user_id', $userId))
-            ->withProgressFor(auth()->user())
+            ->withProgressFor($user)
             ->when($request?->filled('q'), function ($query) use ($request): void {
                 $term = trim((string) $request->input('q'));
                 $query->where(function ($query) use ($term): void {

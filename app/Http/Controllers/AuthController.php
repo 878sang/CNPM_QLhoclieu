@@ -101,7 +101,9 @@ class AuthController extends Controller
 
     public function updatePassword(UpdatePasswordRequest $request): RedirectResponse
     {
-        $request->user()->update(['password' => $request->password]);
+        /** @var User $user */
+        $user = $request->user();
+        $user->update(['password' => $request->password]);
 
         return back()->with('status', 'Đổi mật khẩu thành công.');
     }

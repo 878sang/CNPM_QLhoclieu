@@ -12,6 +12,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -84,7 +85,7 @@ class AdminController extends Controller
     {
         $this->authorize('update', $user);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             return back()->withErrors(['status' => 'Bạn không thể tự khóa tài khoản quản trị của chính mình.']);
         }
 
@@ -102,7 +103,7 @@ class AdminController extends Controller
     {
         $this->authorize('update', $user);
 
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             return back()->withErrors(['role_id' => 'Bạn không thể tự hạ quyền tài khoản quản trị của chính mình.']);
         }
 

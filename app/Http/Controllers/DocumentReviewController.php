@@ -9,6 +9,7 @@ use App\Models\Document;
 use App\Models\Lesson;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DocumentReviewController extends Controller
@@ -50,7 +51,7 @@ class DocumentReviewController extends Controller
             'approval_status' => Document::STATUS_APPROVED,
             'status' => Document::STATUS_APPROVED,
             'rejection_reason' => null,
-            'reviewed_by' => auth()->id(),
+            'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
 
@@ -60,7 +61,7 @@ class DocumentReviewController extends Controller
                 'Học liệu đã được phê duyệt',
                 "Tài liệu \"{$document->title}\" trong khóa \"{$document->course->title}\" đã được Quản trị viên phê duyệt.",
                 AppNotification::TYPE_APPROVAL,
-                auth()->id(),
+                Auth::id(),
                 $document->course_id,
                 route('courses.show', ['course' => $document->course_id, 'lesson_id' => $document->lesson_id, 'tab' => 'content'])
             );
@@ -76,7 +77,7 @@ class DocumentReviewController extends Controller
                 "Học liệu mới trong khóa \"{$document->course->title}\"",
                 ($document->isVideo() ? 'Video bài giảng' : 'Tài liệu')." \"{$document->title}\" vừa được cập nhật.",
                 AppNotification::TYPE_COURSE,
-                $document->course->teacher_id ?: auth()->id(),
+                $document->course->teacher_id ?: Auth::id(),
                 $docActionUrl
             );
         }
@@ -91,7 +92,7 @@ class DocumentReviewController extends Controller
             'approval_status' => Document::STATUS_REJECTED,
             'status' => Document::STATUS_REJECTED,
             'rejection_reason' => $reason,
-            'reviewed_by' => auth()->id(),
+            'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
 
@@ -101,7 +102,7 @@ class DocumentReviewController extends Controller
                 'Học liệu bị từ chối phê duyệt',
                 "Tài liệu \"{$document->title}\" bị từ chối. Lý do: {$reason}",
                 AppNotification::TYPE_APPROVAL,
-                auth()->id(),
+                Auth::id(),
                 $document->course_id,
                 route('courses.show', ['course' => $document->course_id, 'lesson_id' => $document->lesson_id, 'tab' => 'content'])
             );
@@ -115,7 +116,7 @@ class DocumentReviewController extends Controller
         $assignment->update([
             'status' => 'published',
             'rejection_reason' => null,
-            'reviewed_by' => auth()->id(),
+            'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
 
@@ -125,7 +126,7 @@ class DocumentReviewController extends Controller
                 'Bài tập đã được phê duyệt',
                 "Bài tập \"{$assignment->title}\" trong khóa \"{$assignment->course->title}\" đã được phê duyệt và xuất bản.",
                 AppNotification::TYPE_APPROVAL,
-                auth()->id(),
+                Auth::id(),
                 $assignment->course_id,
                 route('courses.assignments.index', $assignment->course_id)
             );
@@ -138,7 +139,7 @@ class DocumentReviewController extends Controller
                 "Bài tập mới trong khóa \"{$assignment->course->title}\"",
                 "Bài tập \"{$assignment->title}\" vừa được mở.{$deadlineText}",
                 AppNotification::TYPE_ASSIGNMENT,
-                $assignment->course->teacher_id ?: auth()->id(),
+                $assignment->course->teacher_id ?: Auth::id(),
                 route('student.assignments.do', [$assignment->course_id, $assignment->id])
             );
         }
@@ -152,7 +153,7 @@ class DocumentReviewController extends Controller
         $assignment->update([
             'status' => 'rejected',
             'rejection_reason' => $reason,
-            'reviewed_by' => auth()->id(),
+            'reviewed_by' => Auth::id(),
             'reviewed_at' => now(),
         ]);
 
@@ -162,7 +163,7 @@ class DocumentReviewController extends Controller
                 'Bài tập bị từ chối phê duyệt',
                 "Bài tập \"{$assignment->title}\" bị từ chối. Lý do: {$reason}",
                 AppNotification::TYPE_APPROVAL,
-                auth()->id(),
+                Auth::id(),
                 $assignment->course_id,
                 route('courses.assignments.index', $assignment->course_id)
             );

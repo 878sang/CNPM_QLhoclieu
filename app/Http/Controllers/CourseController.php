@@ -8,6 +8,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -148,7 +149,7 @@ class CourseController extends Controller
     private function formData(Course $course): array
     {
         /** @var User $user */
-        $user = auth()->user();
+        $user = Auth::user();
 
         return [
             'course' => $course,
